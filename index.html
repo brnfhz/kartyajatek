@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proli pakli</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;600;700&display=swap">
+<style>
+:root
+{
+  color-scheme: light;
+  --red: #c8141f; --deep: #8d0b14; --ink: #1d0f0d; --paper: #fff; --must: #ffc821;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body
+{
+  margin: 0; display: flex; flex-direction: column; min-height: 100%;
+  background: var(--ink); color: var(--ink);
+  font: 16px/1.45 Rubik, system-ui, sans-serif; overflow-x: clip;
+}
+h1, h2 { font-family: "Alfa Slab One", Rockwell, serif; font-weight: 400; line-height: 1.05; margin: 0; }
+p { margin: 0; }
+[hidden] { display: none !important; }
+button
+{
+  font: 700 16px/1.2 Rubik, system-ui, sans-serif; min-height: 44px; padding: 10px 18px;
+  border: 0; border-radius: 8px; background: var(--must); color: var(--ink); cursor: pointer;
+}
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #1463ff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<style>
+header { background: var(--red); color: #fff; padding: 14px max(16px, 3vw) 12px; }
+header .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-size: 30px; }
+#info { font-size: 14px; text-align: right; }
+#people { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+#people:empty { display: none; }
+#people li
+{
+  display: flex; align-items: center; gap: 7px; background: var(--deep); border-radius: 6px;
+  padding: 5px 10px; font-size: 14px; font-weight: 600; min-height: 32px;
+}
+#people li.judge { background: var(--must); color: var(--ink); }
+#people li.off { opacity: .5; }
+#people small { font-size: 13px; font-weight: 400; }
+#people button { min-height: 32px; padding: 2px 8px; font-size: 13px; background: #fff; }
+</style>
+<header>
+  <div class="top"><h1>Proli pakli</h1><p id="info"></p></div>
+  <ul id="people" aria-label="Játékosok"></ul>
+</header>
+
+<style>
+main
+{
+  flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+  padding: 24px max(16px, 3vw) 28px;
+  background-color: #fff;
+  background-image:
+    linear-gradient(90deg, rgba(200, 20, 31, .5) 50%, transparent 50%),
+    linear-gradient(rgba(200, 20, 31, .5) 50%, transparent 50%);
+  background-size: 56px 56px;
+}
+#say { background: var(--ink); color: #fff; padding: 14px 20px; border-radius: 8px; text-align: center; max-width: 560px; }
+#say h2 { font-size: clamp(22px, 5vw, 32px); }
+#say p { margin-top: 6px; }
+#join { display: grid; gap: 10px; width: min(100%, 380px); background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 5px 0 var(--deep); }
+#join label { font-weight: 700; }
+#join input { font: 600 18px Rubik, system-ui, sans-serif; padding: 11px 12px; border: 2px solid var(--ink); border-radius: 8px; width: 100%; background: #fff; color: var(--ink); }
+.cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.cards:empty { display: none; }
+.card
+{
+  position: relative; flex: none; width: 158px; min-height: 226px; padding: 14px 13px 40px;
+  background: #fff; color: var(--ink); border: 5px solid var(--ink); border-radius: 12px;
+  font: 600 15px/1.32 Rubik, system-ui, sans-serif; text-align: left;
+  display: flex; align-items: flex-start; box-shadow: 0 4px 0 rgba(29, 15, 13, .55);
+  transition: transform .15s; overflow-wrap: break-word;
+}
+.card svg { position: absolute; right: 9px; bottom: 8px; width: 25px; height: 27px; }
+.card small { position: absolute; left: 13px; bottom: 10px; font-size: 13px; }
+button.card:disabled { opacity: 1; }
+.card.on { background: var(--must); transform: translateY(-8px); }
+.card.back { background: var(--red); border-color: #fff; }
+.card.back svg { inset: 0; margin: auto; width: 68px; height: 72px; }
+.card.win { background: var(--must); transform: scale(1.05); }
+.card.new { animation: deal .45s ease-out; }
+@keyframes deal { from { transform: translateY(70px) rotate(8deg); opacity: 0; } }
+#fan { display: flex; justify-content: center; }
+#fan .card { margin: 0 -26px; }
+#fan .card:nth-child(1) { transform: rotate(-9deg) translateY(8px); }
+#fan .card:nth-child(2) { z-index: 1; }
+#fan .card:nth-child(3) { transform: rotate(9deg) translateY(8px); }
+</style>
+<main>
+  <div id="fan" aria-hidden="true"></div>
+  <div id="say" aria-live="polite"><h2 id="big">Terítünk…</h2><p id="sub">Csatlakozás az asztalhoz.</p></div>
+  <form id="join" hidden>
+    <label for="nick">Hogy hívnak?</label>
+    <input id="nick" maxlength="16" autocomplete="off" placeholder="Becenév">
+    <button id="sit">Leülök az asztalhoz</button>
+  </form>
+  <div id="table" class="cards"></div>
+  <button id="go" hidden></button>
+</main>
+
+<style>
+#mine { background: var(--ink); color: #fff; padding: 14px 0 18px; }
+#mine .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 max(16px, 3vw); min-height: 44px; }
+#mine h2 { font-size: 19px; }
+#hand { display: flex; gap: 12px; overflow-x: auto; padding: 14px max(16px, 3vw) 10px; justify-content: safe center; scroll-snap-type: x proximity; }
+#hand .card { scroll-snap-align: center; border-color: #fff; }
+#hand.dim .card { opacity: .55; }
+#host { background: var(--deep); color: #fff; padding: 12px max(16px, 3vw) 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#host p { flex: 1 1 220px; font-size: 14px; }
+#host button { background: #fff; font-size: 15px; padding: 8px 14px; }
+</style>
+<section id="mine" hidden>
+  <div class="row"><h2>A lapjaid</h2><button id="throw" disabled>Ezt dobom be</button></div>
+  <div id="hand"></div>
+</section>
+<section id="host" hidden>
+  <p>Te vagy a gazda: a te oldalad osztja a lapokat, úgyhogy hagyd nyitva, és ne zárd le a telót. A többieknek a linket a #gazda nélkül küldd.</p>
+  <button data-a="start" id="b-start">Játék indítása</button>
+  <button data-a="reshuffle" id="b-mix">Újrakeverés</button>
+  <button data-a="skip" id="b-skip">Új bíró</button>
+</section>
+<section id="leavebar" hidden style="background:var(--ink);padding:0 16px 16px;text-align:center">
+  <button id="leave" style="background:transparent;color:#fff;text-decoration:underline;font-weight:400">Felállok az asztaltól</button>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+// Kapcsolat fiók nélkül: a gazda oldala (#gazda) a központ, a többiek közvetlenül hozzá csatlakoznak.
+{
+  const HOST_ID = "proli-pakli-8c8b15c5a80b";
+  const HOSTING = location.hash === "#gazda";
+  const OPTIONS = window.PP_OPTIONS || {};
+  const KEY = "pp-allas";
+  const topics = {}, watchers = [], docs = [];
+  const guests = new Map();
+  let mine = {}, list = [], doc = null, link = null, self = HOSTING ? HOST_ID : "", heard = 0;
+
+  try
+  {
+    doc = HOSTING ? JSON.parse(localStorage.getItem(KEY)) : null;
+  }
+  catch (e)
+  {
+    doc = null;
+  }
+
+  const snap = d => ({ exists: !!d, data: () => d, metadata: { fromCache: false } });
+  const mark = p => ({ ...p, kind: "viewer", sameTab: p.peer === self, presence: p.presence || {} });
+  const slim = d => d && ({ ...d, deck: d.deck.length, discard: d.discard.length });
+  const post = (conn, data) => { if (conn && conn.open) { conn.send(data); } };
+  const notify = () => setTimeout(() => watchers.forEach(f => f({ peers: list })), 0);
+
+  function roster()
+  {
+    const raw = [{ peer: HOST_ID, presence: mine }, ...[...guests].map(([peer, g]) => ({ peer, presence: g.presence }))];
+    list = raw.map(mark);
+    guests.forEach(g => post(g.conn, { t: "peers", d: raw }));
+    notify();
+  }
+
+  function host()
+  {
+    const peer = new Peer(HOST_ID, OPTIONS);
+    peer.on("connection", conn =>
+    {
+      conn.on("open", () =>
+      {
+        guests.set(conn.peer, { conn, presence: {}, at: Date.now() });
+        if (doc)
+        {
+          post(conn, { t: "state", d: slim(doc) });
+        }
+        roster();
+      });
+      conn.on("data", m =>
+      {
+        const g = guests.get(conn.peer);
+        if (!g || !m || typeof m !== "object")
+        {
+          return;
+        }
+        g.at = Date.now();
+        if (m.t === "presence" && m.d && typeof m.d === "object" && JSON.stringify(m.d) !== JSON.stringify(g.presence))
+        {
+          g.presence = m.d;
+          roster();
+        }
+      });
+      conn.on("close", () => { if (guests.delete(conn.peer)) { roster(); } });
+    });
+    peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed) { peer.reconnect(); } }, 1500));
+    peer.on("error", e =>
+    {
+      console.log("gazda:", e.type);
+      if (e.type === "unavailable-id" || peer.destroyed)
+      {
+        peer.destroy();
+        setTimeout(host, 2500);
+      }
+    });
+    self = HOST_ID;
+    roster();
+  }
+
+  let peer = null, trying = 0;
+  function guest()
+  {
+    trying = Date.now();
+    if (peer)
+    {
+      peer.destroy();
+    }
+    const p = peer = new Peer(OPTIONS);
+    p.on("open", id =>
+    {
+      const conn = p.connect(HOST_ID, { reliable: true });
+      conn.on("open", () =>
+      {
+        link = conn;
+        self = id;
+        heard = Date.now();
+        post(conn, { t: "presence", d: mine });
+      });
+      conn.on("data", m =>
+      {
+        heard = Date.now();
+        if (m.t === "peers")
+        {
+          list = m.d.map(mark);
+          notify();
+        }
+        if (m.t === "state")
+        {
+          (topics.state || []).forEach(f => f({ data: m.d }));
+          doc = m.d;
+        }
+      });
+      conn.on("close", () => { heard = 0; });
+    });
+    p.on("error", e => console.log("vendég:", e.type));
+  }
+
+  setInterval(() =>
+  {
+    const now = Date.now();
+    if (HOSTING)
+    {
+      let gone = false;
+      guests.forEach((g, id) =>
+      {
+        if (now - g.at > 12000)
+        {
+          g.conn.close();
+          guests.delete(id);
+          gone = true;
+        }
+        post(g.conn, { t: "ping" });
+      });
+      if (gone)
+      {
+        roster();
+      }
+    }
+    else
+    {
+      post(link, { t: "presence", d: mine });
+      if (now - heard > 10000)
+      {
+        if (list.length)
+        {
+          list = [];
+          notify();
+        }
+        if (now - trying > 9000)
+        {
+          guest();
+        }
+      }
+    }
+  }, 2500);
+
+  const room =
+  {
+    peers: () => list,
+    onPeers: f => { watchers.push(f); notify(); },
+    on: (t, f) => { (topics[t] = topics[t] || []).push(f); if (doc && !HOSTING) { f({ data: doc }); } },
+    emit: async (t, d) => { guests.forEach(g => post(g.conn, { t, d })); },
+    presence: async patch =>
+    {
+      mine = { ...mine, ...patch };
+      Object.keys(mine).forEach(k => { if (mine[k] === null) { delete mine[k]; } });
+      HOSTING ? roster() : post(link, { t: "presence", d: mine });
+    }
+  };
+  const db =
+  {
+    doc: () => ({
+      get: async () => snap(doc),
+      acquire: async () => ({ acquired: HOSTING }),
+      onSnapshot: f => { setTimeout(() => f(snap(doc)), 0); },
+      set: async d =>
+      {
+        doc = d;
+        try
+        {
+          localStorage.setItem(KEY, JSON.stringify(d));
+        }
+        catch (e)
+        {
+          // Mentés nélkül is megy, csak frissítéskor elveszik az állás.
+        }
+      }
+    })
+  };
+  window.claude = { use: async n => ({ db, room, user: { canEdit: async () => HOSTING } })[n] };
+  if (window.Peer)
+  {
+    HOSTING ? host() : guest();
+  }
+  else
+  {
+    window.claude = null;
+  }
+}
+</script>
+
+<script>
+{
+  // A pakli. Új lapot mindig a lista VÉGÉRE tegyél: a sorszám a lap azonosítója.
+  const CARDS =
+  [
+    "Erre fingja át Lajos a melegítőt, aztán büszkén körbenéz, hogy na, ki volt az.",
+    "Ez bömböl a lerohadt Suzukiból, amiben a hangfal többet ér, mint az egész kibaszott autó.",
+    "Erre veri a faszát az asztalhoz a részeg násznagy, miközben a menyasszony anyja tapsol.",
+    "Ez szól, amikor a kannás bor kifelé is ugyanolyan színű, mint befelé.",
+    "Erre baszik a szomszéd olyan hangosan, hogy a végén te is rágyújtasz.",
+    "Ezt üvölti apád egy szál szarcsíkos klottgatyában, kolbásszal a kezében, disznóvágáson.",
+    "Erre fosta össze magát Józsi a horgásztavon, aztán a haltartóban mosta ki a gatyáját.",
+    "Ez megy a kocsmában, amikor Marika néni kiveszi a műfogsorát, és rád kacsint.",
+    "Erre vakarja a tökét a gyrosos, mielőtt megkérdezi, hogy csípősen kéred-e.",
+    "Ez szól, amikor a böfögésedből darabos lesz, de te büszkén visszanyeled, mert a sör drága volt."
+  ];
+  const HAND = 7, MIN = 3, TTL = 12000, GRACE = 8000;
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const rid = () => Math.random().toString(36).slice(2, 10);
+  const MUG = '<svg viewBox="0 0 34 36" aria-hidden="true"><path d="M24 14h5a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-5" fill="none" stroke="#1d0f0d" stroke-width="3"/><path d="M4 11h21v21a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#f2a900" stroke="#1d0f0d" stroke-width="2"/><path d="M10 18v11M15 18v11M20 18v11" stroke="#fff3c4" stroke-width="2"/><path d="M3 14a5 5 0 0 1 2-9 6 6 0 0 1 10-2 6 6 0 0 1 9 3 4.500 4.500 0 0 1 1 8z" fill="#fff" stroke="#1d0f0d" stroke-width="2"/></svg>';
+
+  function shuffle(a)
+  {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--)
+    {
+      const j = Math.floor(Math.random() * (i + 1));
+      [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+  }
+
+  function store(where, key, value)
+  {
+    try
+    {
+      const box = where === "tab" ? sessionStorage : localStorage;
+      if (value === undefined)
+      {
+        return box.getItem(key) || "";
+      }
+      value === null ? box.removeItem(key) : box.setItem(key, value);
+    }
+    catch (e)
+    {
+      // Tárhely nélkül is megy, csak frissítés után újra le kell ülni.
+    }
+    return "";
+  }
+
+  // ---------- Játékmotor: csak a gazda oldalán fut ----------
+  let S = null;
+  let seen = {};
+
+  const player = id => S.players.find(p => p.id === id);
+  const held = p => p.hand.length + S.table.filter(t => t.p === p.id).length;
+  const handSize = n => Math.min(HAND, Math.floor(CARDS.length / Math.max(1, n)));
+
+  function fresh()
+  {
+    const s = { v: 0, phase: "lobby", round: 0, k: rid(), judge: null, next: null, players: [], deck: [], discard: [], table: [], last: null, out: [], host: null };
+    return s;
+  }
+
+  // Ha a pakli közben bővült, az új lapok is bekerülnek; minden lap pontosan egy helyen van.
+  function sync()
+  {
+    const used = new Set();
+    const keep = c => Number.isInteger(c) && c >= 0 && c < CARDS.length && !used.has(c) && !!used.add(c);
+    S.table = S.table.filter(t => keep(t.c));
+    S.players.forEach(p => { p.hand = p.hand.filter(keep); });
+    S.deck = S.deck.filter(keep);
+    S.discard = S.discard.filter(keep);
+    const extra = CARDS.map((_, i) => i).filter(i => !used.has(i));
+    if (extra.length)
+    {
+      S.deck = shuffle(S.deck.concat(extra));
+    }
+  }
+
+  function draw()
+  {
+    if (!S.deck.length)
+    {
+      S.deck = shuffle(S.discard);
+      S.discard = [];
+    }
+    return S.deck.pop();
+  }
+
+  function fill()
+  {
+    const n = handSize(S.players.length);
+    for (const p of S.players)
+    {
+      while (held(p) > n && p.hand.length)
+      {
+        S.discard.push(p.hand.splice(Math.floor(Math.random() * p.hand.length), 1)[0]);
+      }
+    }
+    for (const p of S.players)
+    {
+      while (held(p) < n)
+      {
+        const c = draw();
+        if (c === undefined)
+        {
+          return;
+        }
+        p.hand.push(c);
+      }
+    }
+  }
+
+  function after(id)
+  {
+    const at = S.players.findIndex(p => p.id === id);
+    for (let i = 1; i <= S.players.length; i++)
+    {
+      const p = S.players[(at + i) % S.players.length];
+      if (p.on && p.id !== id)
+      {
+        return p.id;
+      }
+    }
+    return id;
+  }
+
+  function takeBack()
+  {
+    for (const t of S.table)
+    {
+      const p = player(t.p);
+      p ? p.hand.push(t.c) : S.discard.push(t.c);
+    }
+    S.table = [];
+  }
+
+  function begin(judge)
+  {
+    Object.assign(S, { round: S.round + 1, k: rid(), judge, next: null, table: [], last: null, phase: "play" });
+    fill();
+  }
+
+  function collect()
+  {
+    S.players.forEach(p => { p.hand = []; });
+    S.table = [];
+    S.discard = [];
+    S.deck = shuffle(CARDS.map((_, i) => i));
+  }
+
+  const ACTIONS =
+  {
+    start()
+    {
+      const here = S.players.filter(p => p.on);
+      if (here.length < MIN)
+      {
+        return;
+      }
+      collect();
+      S.players.forEach(p => { p.score = 0; });
+      S.round = 0;
+      begin(here[Math.floor(Math.random() * here.length)].id);
+    },
+    reshuffle()
+    {
+      collect();
+      S.k = rid();
+      if (S.phase === "judge")
+      {
+        S.phase = "play";
+      }
+      if (S.phase !== "lobby")
+      {
+        fill();
+      }
+    },
+    skip()
+    {
+      if (S.phase === "lobby")
+      {
+        return;
+      }
+      const next = S.phase === "end" ? S.next : after(S.judge);
+      takeBack();
+      S.round -= S.phase === "end" ? 0 : 1;
+      begin(next);
+    },
+    next()
+    {
+      if (S.phase === "end")
+      {
+        begin(S.next);
+      }
+    },
+    kick(id)
+    {
+      const p = player(id);
+      if (!p)
+      {
+        return;
+      }
+      const heir = after(id);
+      S.discard.push(...p.hand, ...S.table.filter(t => t.p === id).map(t => t.c));
+      S.table = S.table.filter(t => t.p !== id);
+      S.players = S.players.filter(q => q.id !== id);
+      S.out = S.out.concat(id).slice(-40);
+      if (S.players.length < 2)
+      {
+        collect();
+        Object.assign(S, { phase: "lobby", judge: null, next: null, last: null, k: rid() });
+      }
+      else if (S.judge === id && (S.phase === "play" || S.phase === "judge"))
+      {
+        takeBack();
+        S.round--;
+        begin(heir);
+      }
+      else if (S.next === id)
+      {
+        S.next = heir;
+      }
+    }
+  };
+
+  function step(peers)
+  {
+    const now = Date.now();
+    const live = peers.filter(p => p.kind !== "agent" && typeof p.presence.pid === "string" && p.presence.pid.length < 40);
+    for (const peer of live)
+    {
+      const id = peer.presence.pid;
+      if (peer.presence.left)
+      {
+        ACTIONS.kick(id);
+        continue;
+      }
+      if (S.out.includes(id))
+      {
+        continue;
+      }
+      seen[id] = now;
+      const name = String(peer.presence.name || "Névtelen").slice(0, 16);
+      const p = player(id);
+      if (p)
+      {
+        p.name = name;
+      }
+      else if (S.players.length < CARDS.length)
+      {
+        S.players.push({ id, name, hand: [], score: 0, on: true });
+        if (S.phase !== "lobby")
+        {
+          fill();
+        }
+      }
+    }
+    S.players.forEach(p => { p.on = now - (seen[p.id] || 0) < GRACE; });
+
+    const acts = live.filter(p => p.presence.act && p.presence.act.k === S.k).map(p => ({ id: p.presence.pid, ...p.presence.act }));
+    if (S.phase === "play")
+    {
+      for (const a of acts)
+      {
+        const p = player(a.id);
+        if (p && a.id !== S.judge && p.hand.includes(a.pick) && !S.table.some(t => t.p === a.id))
+        {
+          p.hand = p.hand.filter(c => c !== a.pick);
+          S.table.push({ p: a.id, c: a.pick });
+        }
+      }
+      const waiting = S.players.filter(p => p.on && p.id !== S.judge && p.hand.length && !S.table.some(t => t.p === p.id));
+      if (S.table.length && !waiting.length)
+      {
+        S.table = shuffle(S.table);
+        S.phase = "judge";
+      }
+    }
+    if (S.phase === "judge")
+    {
+      const a = acts.find(x => x.id === S.judge && S.table.some(t => t.c === x.win));
+      if (a)
+      {
+        const won = S.table.find(t => t.c === a.win);
+        const p = player(won.p);
+        if (p)
+        {
+          p.score++;
+        }
+        S.last = { win: won.c, by: p ? p.name : "Valaki", table: S.table.map(t => ({ c: t.c, n: (player(t.p) || { name: "?" }).name })) };
+        S.discard.push(...S.table.map(t => t.c));
+        S.table = [];
+        S.phase = "end";
+        S.next = after(S.judge);
+        fill();
+      }
+    }
+    if (S.phase === "end" && acts.some(x => x.id === S.next && x.next))
+    {
+      ACTIONS.next();
+    }
+  }
+
+  // ---------- Kapcsolat ----------
+  let db = null, room = null, canHost = false, until = 0, V = null, dead = "", ready = false;
+  let pid = store("tab", "pp-pid"), act = null, sel = null, saving = false, dirty = false, shown = new Set();
+  const tab = store("tab", "pp-tab") || rid();
+  store("tab", "pp-tab", tab);
+  $("nick").value = store("all", "pp-nick");
+
+  const isHost = () => !!S && Date.now() < until;
+  const open = s => ({ ...s, deck: Array.isArray(s.deck) ? s.deck.length : s.deck, discard: Array.isArray(s.discard) ? s.discard.length : s.discard });
+
+  function take(s)
+  {
+    if (s && Array.isArray(s.players) && (!V || s.v > V.v))
+    {
+      V = open(s);
+      render();
+    }
+  }
+
+  async function save()
+  {
+    if (saving)
+    {
+      dirty = true;
+      return;
+    }
+    saving = true;
+    do
+    {
+      dirty = false;
+      try
+      {
+        await db.doc("live/state").set(JSON.parse(JSON.stringify(S)));
+      }
+      catch (e)
+      {
+        console.log("mentés:", e.code);
+      }
+    }
+    while (dirty && S);
+    saving = false;
+  }
+
+  function run(change)
+  {
+    if (!isHost())
+    {
+      return;
+    }
+    const was = JSON.stringify(S);
+    if (change)
+    {
+      change();
+    }
+    step(room.peers());
+    const me = room.peers().find(p => p.sameTab);
+    S.host = me ? me.peer : S.host;
+    if (JSON.stringify(S) !== was)
+    {
+      S.v = Math.max(S.v + 1, Date.now());
+      take(JSON.parse(JSON.stringify(S)));
+      room.emit("state", open(S)).catch(() => {});
+      save();
+    }
+  }
+
+  let claiming = false;
+  async function claim()
+  {
+    if (!canHost || claiming || !db || !room)
+    {
+      return;
+    }
+    claiming = true;
+    try
+    {
+      const at = Date.now();
+      const r = await db.doc("live/lock").acquire({ holder: tab, ttlMs: TTL });
+      if (!r.acquired)
+      {
+        S = null;
+      }
+      else
+      {
+        if (!isHost())
+        {
+          const snap = await db.doc("live/state").get();
+          if (snap.exists || !snap.metadata.fromCache)
+          {
+            S = snap.exists ? Object.assign(fresh(), JSON.parse(JSON.stringify(snap.data()))) : fresh();
+            seen = Object.fromEntries(S.players.map(p => [p.id, Date.now()]));
+            sync();
+          }
+        }
+        until = at + TTL - 1000;
+        run();
+      }
+    }
+    catch (e)
+    {
+      console.log("gazda:", e.code || e.message);
+    }
+    claiming = false;
+    render();
+  }
+
+  function tell()
+  {
+    if (room && pid)
+    {
+      room.presence({ pid, name: $("nick").value.trim() || "Névtelen", act, left: null }).catch(() => {});
+    }
+  }
+
+  function fail(code)
+  {
+    dead = code || "x";
+    render();
+  }
+
+  async function boot()
+  {
+    const slow = setTimeout(() => { if (!ready) { $("sub").textContent = "Lassan megy. Nézd meg a netedet."; } }, 10000);
+    if (!window.claude)
+    {
+      return fail("none");
+    }
+    const [d, r, u] = await Promise.all(["db", "room", "user"].map(n => claude.use(n).catch(() => null)));
+    clearTimeout(slow);
+    db = d;
+    room = r;
+    if (!db || !room)
+    {
+      return fail("none");
+    }
+    canHost = !!(u && await u.canEdit());
+    room.on("state", m => take(m.data), e => fail(e.code));
+    room.onPeers(() => { run(); render(); }, e => fail(e.code));
+    db.doc("live/state").onSnapshot(s => { ready = true; if (s.exists) { take(s.data()); } render(); }, e => fail(e.code));
+    ready = true;
+    tell();
+    await claim();
+    setInterval(claim, 4000);
+    setInterval(run, 2000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { claim(); } });
+    render();
+  }
+
+  // ---------- Kirajzolás ----------
+  function paint(id, html)
+  {
+    const el = $(id);
+    if (el._h !== html)
+    {
+      el._h = html;
+      el.innerHTML = html;
+    }
+  }
+
+  function face(c, opt = {})
+  {
+    const cls = "card" + (opt.cls ? " " + opt.cls : "");
+    const body = `<span>${esc(CARDS[c] || "")}</span>${opt.note ? `<small>${esc(opt.note)}</small>` : ""}${MUG}`;
+    return opt.tap ? `<button type="button" class="${cls}" data-c="${c}" aria-pressed="${sel === c}" ${opt.off ? "disabled" : ""}>${body}</button>` : `<div class="${cls}">${body}</div>`;
+  }
+
+  function say(big, sub)
+  {
+    if ($("big").textContent !== big)
+    {
+      $("big").textContent = big;
+    }
+    if ($("sub").textContent !== sub)
+    {
+      $("sub").textContent = sub;
+    }
+  }
+
+  function render()
+  {
+    if (V && pid && V.out.includes(pid))
+    {
+      pid = "";
+      act = null;
+      store("tab", "pp-pid", null);
+      store("all", "pp-pid", null);
+      room.presence({ pid: null, act: null, left: null }).catch(() => {});
+    }
+    const me = V && V.players.find(p => p.id === pid);
+    const phase = V ? V.phase : "lobby";
+    const judge = V && V.players.find(p => p.id === V.judge);
+    const next = V && V.players.find(p => p.id === V.next);
+    const iJudge = !!me && V.judge === pid;
+    const mine = act && V && act.k === V.k ? act : {};
+    const thrown = !!me && (V.table.some(t => t.p === pid) || mine.pick !== undefined);
+    const host = isHost();
+    const hostHere = host || (V && room && room.peers().some(p => p.peer === V.host));
+
+    $("join").hidden = !!pid || !ready || !!dead;
+    $("fan").hidden = !!me && phase !== "lobby";
+    $("leavebar").hidden = !me || !!dead;
+    $("host").hidden = !host || !!dead;
+    $("go").hidden = true;
+
+    paint("people", V ? V.players.map(p =>
+      `<li class="${p.id === V.judge && phase !== "lobby" ? "judge" : ""} ${p.on ? "" : "off"}">${esc(p.name)}${p.id === pid ? " (te)" : ""}<small>${p.id === V.judge && phase !== "lobby" ? "bíró, " : ""}${p.score} pont${!p.on ? ", eltűnt" : phase === "play" && V.table.some(t => t.p === p.id) ? ", bedobta" : ""}</small>${host && p.id !== pid ? `<button data-a="kick" data-id="${esc(p.id)}" aria-label="${esc(p.name)} kirakása">Kirak</button>` : ""}</li>`).join("") : "");
+    $("info").textContent = V && phase !== "lobby" ? `${V.round}. kör, ${V.deck} lap a pakliban` : "";
+
+    if (dead)
+    {
+      say("Nem jutottál be", "Nem töltött be a kapcsolat. Nézd meg a netedet, és frissítsd az oldalt.");
+      paint("table", "");
+      $("mine").hidden = true;
+      return;
+    }
+    if (!ready)
+    {
+      return;
+    }
+
+    let table = "";
+    const n = V ? V.players.filter(p => p.on).length : 0;
+    if (pid && !hostHere)
+    {
+      say("Hol a gazda?", "A gazda oldala osztja a lapokat. Amíg nincs nyitva, áll a buli.");
+    }
+    else if (!pid)
+    {
+      say(phase === "lobby" ? "Ülj le, baszd meg" : "Már megy a játék", phase === "lobby" ? "Név, aztán mehet a prosztóság." : "Ülj le, kapsz lapokat, és már játszol is.");
+    }
+    else if (!me)
+    {
+      say("Hozzuk a széket…", "Mindjárt az asztalnál ülsz.");
+    }
+    else if (phase === "lobby")
+    {
+      say(n < MIN ? `Még ${MIN - n} ember kell` : `${n} ember az asztalnál`, n < MIN ? "Legalább hárman legyetek: egy bíró és két versenyző." : host ? "Indítsd el lent, ha mindenki itt van." : "A gazda indítja a játékot.");
+    }
+    else if (phase === "play")
+    {
+      const wait = V.players.filter(p => p.on && p.id !== V.judge && p.hand.length && !V.table.some(t => t.p === p.id)).map(p => p.name);
+      table = V.table.map(() => `<div class="card back" aria-label="Lefordított lap">${MUG}</div>`).join("");
+      if (iJudge)
+      {
+        say("Te vagy a bíró", `Indítsd a zenét. Rájuk várunk: ${wait.join(", ") || "senkire"}.`);
+      }
+      else if (thrown)
+      {
+        say("Bedobva", wait.length ? `Rájuk várunk: ${wait.join(", ")}.` : "Jöhet a bíró.");
+      }
+      else
+      {
+        say("Szól a zene, dobj be egy lapot", `Bíró: ${judge ? judge.name : "?"}`);
+      }
+    }
+    else if (phase === "judge")
+    {
+      table = V.table.map(t => face(t.c, { tap: iJudge, off: mine.win !== undefined, cls: iJudge && sel === t.c ? "on" : "" })).join("");
+      say(iJudge ? "Melyik a legviccesebb?" : `${judge ? judge.name : "A bíró"} dönt`, iJudge ? "Bökj rá egyre, aztán hirdess győztest." : "Most lehet hangosan lobbizni.");
+      if (iJudge)
+      {
+        $("go").hidden = false;
+        $("go").textContent = "Ez nyert";
+        $("go").disabled = !V.table.some(t => t.c === sel) || mine.win !== undefined;
+      }
+    }
+    else if (phase === "end" && V.last)
+    {
+      table = V.last.table.map(t => face(t.c, { note: t.n, cls: t.c === V.last.win ? "win" : "" })).join("");
+      say(`${V.last.by} nyerte a kört`, `Mindenki húzott. Következő bíró: ${next ? next.name : "?"}.`);
+      if (V.next === pid || host)
+      {
+        $("go").hidden = false;
+        $("go").textContent = "Következő kör";
+        $("go").disabled = !!mine.next;
+      }
+    }
+    paint("table", table);
+
+    $("mine").hidden = !me || phase === "lobby";
+    if (me && phase !== "lobby")
+    {
+      const can = phase === "play" && !iJudge && !thrown;
+      const hand = me.hand.filter(c => c !== mine.pick);
+      if (can && !hand.includes(sel))
+      {
+        sel = null;
+      }
+      $("hand").className = can ? "" : "dim";
+      $("throw").hidden = !can;
+      $("throw").disabled = sel === null;
+      paint("hand", hand.map(c => face(c, { tap: true, off: !can, cls: (can && sel === c ? "on" : "") + (shown.has(c) ? "" : " new") })).join(""));
+      shown = new Set(hand);
+    }
+  }
+
+  function send(what)
+  {
+    act = { k: V.k, ...what };
+    sel = null;
+    tell();
+    run();
+    render();
+  }
+
+  // ---------- Kezelés ----------
+  $("nick").addEventListener("input", () => { store("all", "pp-nick", $("nick").value); });
+  $("join").addEventListener("submit", e =>
+  {
+    e.preventDefault();
+    if (!$("nick").value.trim())
+    {
+      $("nick").focus();
+      return;
+    }
+    const old = store("all", "pp-pid");
+    const free = old && V && V.players.some(p => p.id === old) && !room.peers().some(p => p.presence.pid === old);
+    pid = free ? old : rid() + rid();
+    act = null;
+    store("tab", "pp-pid", pid);
+    store("all", "pp-pid", pid);
+    tell();
+    run();
+    render();
+  });
+  $("leave").addEventListener("click", () =>
+  {
+    room.presence({ left: true }).catch(() => {});
+    run();
+  });
+  $("throw").addEventListener("click", () => { if (sel !== null) { send({ pick: sel }); } });
+  $("go").addEventListener("click", () =>
+  {
+    if (V.phase === "judge")
+    {
+      send({ win: sel });
+    }
+    else if (isHost())
+    {
+      run(ACTIONS.next);
+    }
+    else
+    {
+      send({ next: 1 });
+    }
+  });
+  document.addEventListener("click", e =>
+  {
+    const card = e.target.closest("button.card");
+    if (card)
+    {
+      const c = +card.dataset.c;
+      sel = sel === c ? null : c;
+      render();
+      return;
+    }
+    const b = e.target.closest("[data-a]");
+    if (b)
+    {
+      run(() => ACTIONS[b.dataset.a](b.dataset.id));
+    }
+  });
+  setInterval(() => { if (ready) { $("b-start").disabled = !V || V.players.filter(p => p.on).length < MIN; $("b-start").textContent = V && V.phase !== "lobby" ? "Új játék nulláról" : "Játék indítása"; $("b-skip").hidden = $("b-mix").hidden = !V || V.phase === "lobby"; } }, 300);
+
+  $("fan").innerHTML = [3, 1, 8].map(c => face(c)).join("");
+  boot();
+}
+</script>
+</body>
+</html>
