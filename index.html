@@ -5,96 +5,97 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proli pakli</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap">
 <style>
 :root
 {
-  color-scheme: light;
-  --red: #c8141f; --deep: #8d0b14; --ink: #1d0f0d; --paper: #fff; --must: #ffc821;
+  color-scheme: dark;
+  --bg: #130e0f; --panel: #1e1718; --line: rgba(255, 255, 255, .1); --soft: #b9adad; --text: #f7f2f0;
+  --red: #c8141f; --deep: #8d0b14; --ink: #1d1413; --must: #ffc821;
 }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }
 body
 {
   margin: 0; display: flex; flex-direction: column; min-height: 100%;
-  background: var(--ink); color: var(--ink);
+  background: radial-gradient(ellipse 75% 65% at 50% 42%, rgba(200, 20, 31, .3), transparent) no-repeat var(--bg); color: var(--text);
   font: 16px/1.45 Rubik, system-ui, sans-serif; overflow-x: clip;
 }
-h1, h2 { font-family: "Alfa Slab One", Rockwell, serif; font-weight: 400; line-height: 1.05; margin: 0; }
+h2 { font-weight: 700; line-height: 1.15; letter-spacing: -.02em; margin: 0; }
 p { margin: 0; }
 [hidden] { display: none !important; }
 button
 {
   font: 700 16px/1.2 Rubik, system-ui, sans-serif; min-height: 44px; padding: 10px 18px;
-  border: 0; border-radius: 8px; background: var(--must); color: var(--ink); cursor: pointer;
+  border: 0; border-radius: 12px; background: var(--must); color: var(--ink); cursor: pointer;
+  transition: filter .15s;
 }
+button:hover:enabled { filter: brightness(1.1); }
 button:disabled { opacity: .5; cursor: default; }
-:focus-visible { outline: 3px solid #1463ff; outline-offset: 3px; }
+:focus-visible { outline: 3px solid #7db0ff; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 
 <style>
-header { background: var(--red); color: #fff; padding: 14px max(16px, 3vw) 12px; }
-header .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-h1 { font-size: 30px; }
-#info { font-size: 14px; text-align: right; }
-#people { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 14px max(16px, 3vw); }
+#info { font-size: 13px; color: var(--soft); margin-left: auto; }
+#people { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 #people:empty { display: none; }
 #people li
 {
-  display: flex; align-items: center; gap: 7px; background: var(--deep); border-radius: 6px;
-  padding: 5px 10px; font-size: 14px; font-weight: 600; min-height: 32px;
+  display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+  padding: 4px 14px; font-size: 14px; font-weight: 600; min-height: 38px;
 }
-#people li.judge { background: var(--must); color: var(--ink); }
+#people li:has(button) { padding-right: 5px; }
+#people li.judge { border-color: var(--must); color: var(--must); }
+#people li.me { background: var(--text); border-color: var(--text); color: var(--ink); }
+#people li.me.judge { background: var(--must); border-color: var(--must); }
 #people li.off { opacity: .5; }
-#people small { font-size: 13px; font-weight: 400; }
-#people button { min-height: 32px; padding: 2px 8px; font-size: 13px; background: #fff; }
+#people small { font-size: 13px; font-weight: 400; opacity: .8; }
+#people button { width: 28px; min-height: 28px; padding: 0; font-size: 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); color: var(--text); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 <header>
-  <div class="top"><h1>Proli pakli</h1><p id="info"></p></div>
   <ul id="people" aria-label="Játékosok"></ul>
+  <p id="info"></p>
 </header>
 
 <style>
 main
 {
-  flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
-  padding: 24px max(16px, 3vw) 28px;
-  background-color: #fff;
-  background-image:
-    linear-gradient(90deg, rgba(200, 20, 31, .5) 50%, transparent 50%),
-    linear-gradient(rgba(200, 20, 31, .5) 50%, transparent 50%);
-  background-size: 56px 56px;
+  flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+  padding: 28px max(16px, 3vw) 36px;
 }
-#say { background: var(--ink); color: #fff; padding: 14px 20px; border-radius: 8px; text-align: center; max-width: 560px; }
-#say h2 { font-size: clamp(22px, 5vw, 32px); }
-#say p { margin-top: 6px; }
-#join { display: grid; gap: 10px; width: min(100%, 380px); background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 5px 0 var(--deep); }
-#join label { font-weight: 700; }
-#join input { font: 600 18px Rubik, system-ui, sans-serif; padding: 11px 12px; border: 2px solid var(--ink); border-radius: 8px; width: 100%; background: #fff; color: var(--ink); }
+#say { text-align: center; max-width: 560px; }
+#say h2 { font-size: clamp(26px, 5vw, 38px); }
+#say p { margin-top: 8px; color: var(--soft); }
+#join { display: grid; gap: 12px; width: min(100%, 360px); background: var(--panel); border: 1px solid var(--line); padding: 20px; border-radius: 18px; }
+#join label { font-weight: 600; }
+#join input { font: 600 18px Rubik, system-ui, sans-serif; padding: 11px 14px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 12px; width: 100%; background: var(--bg); color: var(--text); }
 .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .cards:empty { display: none; }
 .card
 {
-  position: relative; flex: none; width: 158px; min-height: 226px; padding: 14px 13px 40px;
-  background: #fff; color: var(--ink); border: 5px solid var(--ink); border-radius: 12px;
-  font: 600 15px/1.32 Rubik, system-ui, sans-serif; text-align: left;
-  display: flex; align-items: flex-start; box-shadow: 0 4px 0 rgba(29, 15, 13, .55);
-  transition: transform .15s; overflow-wrap: break-word;
+  position: relative; flex: none; width: 158px; min-height: 226px; padding: 16px 15px 42px;
+  background: #fff; color: var(--ink); border: 0; border-radius: 16px;
+  font: 600 15px/1.35 Rubik, system-ui, sans-serif; text-align: left;
+  display: flex; align-items: flex-start; box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  transition: transform .15s, background-color .15s; overflow-wrap: break-word;
 }
-.card svg { position: absolute; right: 9px; bottom: 8px; width: 25px; height: 27px; }
-.card small { position: absolute; left: 13px; bottom: 10px; font-size: 13px; }
+.card svg { position: absolute; right: 12px; bottom: 11px; width: 22px; height: 24px; }
+.card small { position: absolute; left: 15px; right: 40px; bottom: 13px; font-size: 13px; }
 button.card:disabled { opacity: 1; }
-.card.on { background: var(--must); transform: translateY(-8px); }
-.card.back { background: var(--red); border-color: #fff; }
-.card.back svg { inset: 0; margin: auto; width: 68px; height: 72px; }
+button.card:hover:enabled { filter: none; transform: translateY(-4px); }
+.card.on, button.card.on:hover:enabled { background: var(--must); transform: translateY(-8px); }
+.card.back { background: linear-gradient(160deg, var(--red), var(--deep)); }
+.card.back svg { inset: 0; margin: auto; width: 60px; height: 64px; }
 .card.win { background: var(--must); transform: scale(1.05); }
 .card.new { animation: deal .45s ease-out; }
 @keyframes deal { from { transform: translateY(70px) rotate(8deg); opacity: 0; } }
 #fan { display: flex; justify-content: center; }
-#fan .card { margin: 0 -26px; }
+#fan .card { margin: 0 -32px; }
 #fan .card:nth-child(1) { transform: rotate(-9deg) translateY(8px); }
 #fan .card:nth-child(2) { z-index: 1; }
 #fan .card:nth-child(3) { transform: rotate(9deg) translateY(8px); }
@@ -112,15 +113,18 @@ button.card:disabled { opacity: 1; }
 </main>
 
 <style>
-#mine { background: var(--ink); color: #fff; padding: 14px 0 18px; }
+#mine { background: var(--panel); border-top: 1px solid var(--line); padding: 14px 0 18px; }
 #mine .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 max(16px, 3vw); min-height: 44px; }
-#mine h2 { font-size: 19px; }
-#hand { display: flex; gap: 12px; overflow-x: auto; padding: 14px max(16px, 3vw) 10px; justify-content: safe center; scroll-snap-type: x proximity; }
-#hand .card { scroll-snap-align: center; border-color: #fff; }
+#mine h2 { font-size: 18px; }
+#hand { display: flex; gap: 12px; overflow-x: auto; padding: 14px max(16px, 3vw) 16px; justify-content: safe center; scroll-snap-type: x proximity; }
+#hand .card { scroll-snap-align: center; }
 #hand.dim .card { opacity: .55; }
-#host { background: var(--deep); color: #fff; padding: 12px max(16px, 3vw) 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-#host p { flex: 1 1 220px; font-size: 14px; }
-#host button { background: #fff; font-size: 15px; padding: 8px 14px; }
+#host { border-top: 1px solid var(--line); padding: 14px max(16px, 3vw) 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#host p { flex: 1 1 260px; font-size: 13px; color: var(--soft); }
+#host button { background: rgba(255, 255, 255, .1); color: var(--text); font-size: 14px; padding: 8px 14px; }
+#host button[aria-pressed="true"] { background: var(--must); color: var(--ink); }
+#leavebar { padding: 0 16px 16px; text-align: center; }
+#leave { background: transparent; color: var(--soft); text-decoration: underline; font-weight: 400; font-size: 14px; }
 </style>
 <section id="mine" hidden>
   <div class="row"><h2>A lapjaid</h2><button id="throw" disabled>Ezt dobom be</button></div>
@@ -133,8 +137,8 @@ button.card:disabled { opacity: 1; }
   <button data-a="skip" id="b-skip">Új bíró</button>
   <button data-a="bots" id="b-bots" aria-pressed="false">Kamu játékosok: ki</button>
 </section>
-<section id="leavebar" hidden style="background:var(--ink);padding:0 16px 16px;text-align:center">
-  <button id="leave" style="background:transparent;color:#fff;text-decoration:underline;font-weight:400">Felállok az asztaltól</button>
+<section id="leavebar" hidden>
+  <button id="leave">Felállok az asztaltól</button>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -896,7 +900,7 @@ button.card:disabled { opacity: 1; }
     $("go").hidden = true;
 
     paint("people", V ? V.players.map(p =>
-      `<li class="${p.id === V.judge && phase !== "lobby" ? "judge" : ""} ${p.on ? "" : "off"}">${esc(p.name)}${p.id === pid ? " (te)" : ""}<small>${p.id === V.judge && phase !== "lobby" ? "bíró, " : ""}${p.score} pont${!p.on ? ", eltűnt" : phase === "play" && V.table.some(t => t.p === p.id) ? ", bedobta" : ""}</small>${host && p.id !== pid ? `<button data-a="kick" data-id="${esc(p.id)}" aria-label="${esc(p.name)} kirakása">Kirak</button>` : ""}</li>`).join("") : "");
+      `<li class="${p.id === V.judge && phase !== "lobby" ? "judge" : ""} ${p.id === pid ? "me" : ""} ${p.on ? "" : "off"}">${esc(p.name)}${p.id === pid ? `<span class="sr">(te)</span>` : ""}<small>${p.id === V.judge && phase !== "lobby" ? "bíró, " : ""}${p.score} pont${!p.on ? ", eltűnt" : phase === "play" && V.table.some(t => t.p === p.id) ? ", bedobta" : ""}</small>${host && p.id !== pid ? `<button data-a="kick" data-id="${esc(p.id)}" aria-label="${esc(p.name)} kirakása" title="Kirak">✕</button>` : ""}</li>`).join("") : "");
     $("info").textContent = V && phase !== "lobby" ? `${V.round}. kör, ${V.deck} lap a pakliban` : "";
 
     if (dead)
