@@ -5,31 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proli pakli</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <style>
 :root
 {
   color-scheme: dark;
   --bg: #130e0f; --panel: #1e1718; --line: rgba(255, 255, 255, .1); --soft: #b9adad; --text: #f7f2f0;
   --red: #c8141f; --deep: #8d0b14; --ink: #1d1413; --must: #ffc821;
+  --ease: cubic-bezier(.2, .8, .2, 1);
 }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }
 body
 {
   margin: 0; display: flex; flex-direction: column; min-height: 100%;
-  background: radial-gradient(ellipse 75% 65% at 50% 42%, rgba(200, 20, 31, .3), transparent) no-repeat var(--bg); color: var(--text);
-  font: 16px/1.45 Rubik, system-ui, sans-serif; overflow-x: clip;
+  background: var(--bg); color: var(--text);
+  font: 16px/1.45 Archivo, system-ui, sans-serif; overflow-x: clip;
 }
-h2 { font-weight: 700; line-height: 1.15; letter-spacing: -.02em; margin: 0; }
+body::before
+{
+  content: ""; position: fixed; inset: -15%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 50% 45% at 50% 45%, rgba(200, 20, 31, .34), transparent);
+  animation: drift 16s ease-in-out infinite alternate;
+}
+@keyframes drift { from { transform: translate(-5%, -3%); opacity: .75; } to { transform: translate(5%, 4%) scale(1.1); } }
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+h2 { font-weight: 800; font-stretch: 78%; line-height: 1.05; margin: 0; }
 p { margin: 0; }
 [hidden] { display: none !important; }
 button
 {
-  font: 700 16px/1.2 Rubik, system-ui, sans-serif; min-height: 44px; padding: 10px 18px;
+  font: 700 16px/1.2 Archivo, system-ui, sans-serif; min-height: 44px; padding: 10px 18px;
   border: 0; border-radius: 12px; background: var(--must); color: var(--ink); cursor: pointer;
-  transition: filter .15s;
+  transition: filter .2s, transform .2s var(--ease), background-color .2s, opacity .2s;
 }
+button:active:enabled { transform: scale(.96); }
 button:hover:enabled { filter: brightness(1.1); }
 button:disabled { opacity: .5; cursor: default; }
 :focus-visible { outline: 3px solid #7db0ff; outline-offset: 3px; }
@@ -47,6 +57,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 {
   display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
   padding: 4px 14px; font-size: 14px; font-weight: 600; min-height: 38px;
+  transition: background-color .35s, border-color .35s, color .35s, opacity .35s;
 }
 #people li:has(button) { padding-right: 5px; }
 #people li.judge { border-color: var(--must); color: var(--must); }
@@ -68,40 +79,68 @@ main
   flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
   padding: 28px max(16px, 3vw) 36px;
 }
-#say { text-align: center; max-width: 560px; }
-#say h2 { font-size: clamp(26px, 5vw, 38px); }
+#say { text-align: center; max-width: 680px; text-wrap: balance; }
+#say h2 { font-size: clamp(32px, 6vw, 50px); }
+#eq { display: flex; align-items: flex-end; gap: 4px; height: 26px; margin-bottom: -8px; }
 #say p { margin-top: 8px; color: var(--soft); }
-#join { display: grid; gap: 12px; width: min(100%, 360px); background: var(--panel); border: 1px solid var(--line); padding: 20px; border-radius: 18px; }
+#join { display: grid; gap: 12px; width: min(100%, 360px); background: var(--panel); border: 1px solid var(--line); padding: 20px; border-radius: 18px; animation: rise .5s var(--ease); }
 #join label { font-weight: 600; }
-#join input { font: 600 18px Rubik, system-ui, sans-serif; padding: 11px 14px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 12px; width: 100%; background: var(--bg); color: var(--text); }
+#join input { font: 600 18px Archivo, system-ui, sans-serif; padding: 11px 14px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 12px; width: 100%; background: var(--bg); color: var(--text); }
 .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .cards:empty { display: none; }
 .card
 {
-  position: relative; flex: none; width: 158px; min-height: 226px; padding: 16px 15px 42px;
+  position: relative; flex: none; width: 162px; min-height: 252px; padding: 16px 15px 13px;
   background: #fff; color: var(--ink); border: 0; border-radius: 16px;
-  font: 600 15px/1.35 Rubik, system-ui, sans-serif; text-align: left;
-  display: flex; align-items: flex-start; box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
-  transition: transform .15s, background-color .15s; overflow-wrap: break-word;
+  font: 600 15px/1.32 Archivo, system-ui, sans-serif; text-align: left;
+  display: flex; flex-direction: column; align-items: stretch; gap: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  transition: transform .3s var(--ease), background-color .25s, box-shadow .3s, opacity .3s; overflow-wrap: break-word;
 }
-.card svg { position: absolute; right: 12px; bottom: 11px; width: 22px; height: 24px; }
-.card small { position: absolute; left: 15px; right: 40px; bottom: 13px; font-size: 13px; }
+.card > span:first-child { flex: 1; }
+.card small { font-size: 13px; font-weight: 500; }
 button.card:disabled { opacity: 1; }
-button.card:hover:enabled { filter: none; transform: translateY(-4px); }
+button.card:hover:enabled { filter: none; transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }
 .card.on, button.card.on:hover:enabled { background: var(--must); transform: translateY(-8px); }
-.card.back { background: linear-gradient(160deg, var(--red), var(--deep)); }
-.card.back svg { inset: 0; margin: auto; width: 60px; height: 64px; }
-.card.win { background: var(--must); transform: scale(1.05); }
-.card.new { animation: deal .45s ease-out; }
-@keyframes deal { from { transform: translateY(70px) rotate(8deg); opacity: 0; } }
+.card.win { background: var(--must); transform: scale(1.05); animation: glow 1.4s ease-out; }
+@keyframes glow { from { box-shadow: 0 0 0 0 rgba(255, 200, 33, .7); } to { box-shadow: 0 0 0 26px rgba(255, 200, 33, 0); } }
+.card.ghost { position: fixed; z-index: 5; margin: 0; pointer-events: none; }
+
+/* Lejátszó a lapok alján */
+.deck { display: block; }
+.bar { display: block; height: 4px; border-radius: 4px; background: rgba(29, 20, 19, .16); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 4px; background: var(--red); transform: translateX(calc(var(--at) - 100%)); }
+.time { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; line-height: 1.2; font-weight: 500; font-variant-numeric: tabular-nums; opacity: .7; }
+.keys { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 2px; }
+.keys svg { width: 16px; height: 16px; fill: currentColor; }
+.keys b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; }
+.keys .pause, .on .keys .play, .win .keys .play { display: none; }
+.on .keys .pause, .win .keys .pause { display: block; }
+.on .bar i, .win .bar i { background: var(--ink); animation: playing 40s linear forwards; }
+@keyframes playing { to { transform: none; } }
+.card.back { background: linear-gradient(160deg, var(--red), var(--deep)); color: #fff; }
+.back .bar { background: rgba(255, 255, 255, .25); }
+.back .bar i { background: #fff; }
+.back .keys b { background: #fff; color: var(--deep); }
+.back .wave { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.wave i, #eq i { width: 6px; border-radius: 6px; background: currentColor; }
+#eq i { width: 5px; height: 100%; background: var(--must); transform-origin: bottom; }
+.wave i { height: 70px; }
+.wave i, #eq i { transform: scaleY(.3); animation: beat 1.1s ease-in-out infinite alternate; }
+.wave i:nth-child(2), #eq i:nth-child(2) { transform: scaleY(.7); animation-duration: .8s; animation-delay: -.5s; }
+.wave i:nth-child(3), #eq i:nth-child(3) { transform: scaleY(1); animation-duration: 1.3s; animation-delay: -.9s; }
+.wave i:nth-child(4), #eq i:nth-child(4) { transform: scaleY(.55); animation-duration: .9s; animation-delay: -.2s; }
+.wave i:nth-child(5), #eq i:nth-child(5) { transform: scaleY(.35); animation-duration: 1.2s; animation-delay: -.7s; }
+@keyframes beat { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
 #fan { display: flex; justify-content: center; }
-#fan .card { margin: 0 -32px; }
+#fan .card { margin: 0 -34px; animation: fan .8s var(--ease) backwards; }
+@keyframes fan { from { transform: translateY(40px); opacity: 0; } }
 #fan .card:nth-child(1) { transform: rotate(-9deg) translateY(8px); }
 #fan .card:nth-child(2) { z-index: 1; }
 #fan .card:nth-child(3) { transform: rotate(9deg) translateY(8px); }
 </style>
 <main>
   <div id="fan" aria-hidden="true"></div>
+  <div id="eq" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></div>
   <div id="say" aria-live="polite"><h2 id="big">Terítünk…</h2><p id="sub">Csatlakozás az asztalhoz.</p></div>
   <form id="join" hidden>
     <label for="nick">Hogy hívnak?</label>
@@ -113,10 +152,10 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); }
 </main>
 
 <style>
-#mine { background: var(--panel); border-top: 1px solid var(--line); padding: 14px 0 18px; }
+#mine { background: var(--panel); border-top: 1px solid var(--line); padding: 14px 0 18px; animation: rise .5s var(--ease); }
 #mine .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 max(16px, 3vw); min-height: 44px; }
 #mine h2 { font-size: 18px; }
-#hand { display: flex; gap: 12px; overflow-x: auto; padding: 14px max(16px, 3vw) 16px; justify-content: safe center; scroll-snap-type: x proximity; }
+#hand { display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; padding: 14px max(16px, 3vw) 16px; justify-content: safe center; scroll-snap-type: x proximity; }
 #hand .card { scroll-snap-align: center; }
 #hand.dim .card { opacity: .55; }
 #host { border-top: 1px solid var(--line); padding: 14px max(16px, 3vw) 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -363,7 +402,19 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); }
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   const rid = () => Math.random().toString(36).slice(2, 10);
-  const MUG = '<svg viewBox="0 0 34 36" aria-hidden="true"><path d="M24 14h5a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-5" fill="none" stroke="#1d0f0d" stroke-width="3"/><path d="M4 11h21v21a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#f2a900" stroke="#1d0f0d" stroke-width="2"/><path d="M10 18v11M15 18v11M20 18v11" stroke="#fff3c4" stroke-width="2"/><path d="M3 14a5 5 0 0 1 2-9 6 6 0 0 1 10-2 6 6 0 0 1 9 3 4.500 4.500 0 0 1 1 8z" fill="#fff" stroke="#1d0f0d" stroke-width="2"/></svg>';
+  const CALM = matchMedia("(prefers-reduced-motion: reduce)");
+  const EASE = "cubic-bezier(.2, .8, .2, 1)";
+  const icon = (d, cls = "") => `<svg viewBox="0 0 16 16" class="${cls}"><path d="${d}"></path></svg>`;
+  const KEYS = `<span class="keys">${icon("M3 3h2v10H3zM13 3v10L6 8z")}<b>${icon("M5 2.500v11L13.500 8z", "play")}${icon("M4 3h3v10H4zM9 3h3v10H9z", "pause")}</b>${icon("M11 3h2v10h-2zM3 3v10l7-5z")}</span>`;
+  const WAVE = '<span class="wave"><i></i><i></i><i></i><i></i><i></i></span>';
+  const clock = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, "0")}`;
+
+  // Minden lapnak saját, állandó hossza és állása van a lejátszón.
+  function deck(c)
+  {
+    const all = 140 + c * 37 % 120, at = 15 + c * 29 % 50;
+    return `<span class="deck" aria-hidden="true"><span class="bar"><i style="--at:${at}%"></i></span><span class="time"><span>${clock(all * at / 100)}</span><span>${clock(all)}</span></span>${KEYS}</span>`;
+  }
 
   function shuffle(a)
   {
@@ -697,7 +748,7 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); }
 
   // ---------- Kapcsolat ----------
   let db = null, room = null, canHost = false, until = 0, V = null, dead = "", ready = false;
-  let pid = store("tab", "pp-pid"), act = null, sel = null, saving = false, dirty = false, shown = new Set();
+  let pid = store("tab", "pp-pid"), act = null, sel = null, saving = false, dirty = false;
   const tab = store("tab", "pp-tab") || rid();
   store("tab", "pp-tab", tab);
   $("nick").value = store("all", "pp-nick");
@@ -850,15 +901,82 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); }
     if (el._h !== html)
     {
       el._h = html;
-      el.innerHTML = html;
+      patch(el, html);
     }
+  }
+
+  // A már kint lévő elemek megmaradnak (data-k alapján), így az átmenetek nem szakadnak meg; csak az újak úsznak be.
+  function patch(el, html)
+  {
+    const box = document.createElement("template");
+    box.innerHTML = html;
+    const want = [...box.content.children];
+    const keys = new Set(want.map(w => w.dataset.k));
+    [...el.children].forEach(e => { if (!keys.has(e.dataset.k)) { e.remove(); } });
+    const old = new Map([...el.children].map(e => [e.dataset.k, e]));
+    let fresh = 0;
+    want.forEach((w, i) =>
+    {
+      let e = old.get(w.dataset.k);
+      if (e && e.tagName !== w.tagName)
+      {
+        e.replaceWith(w);
+        e = w;
+      }
+      else if (e)
+      {
+        [...e.attributes].forEach(a => { if (!w.hasAttribute(a.name)) { e.removeAttribute(a.name); } });
+        [...w.attributes].forEach(a => { if (e.getAttribute(a.name) !== a.value) { e.setAttribute(a.name, a.value); } });
+        if (e.innerHTML !== w.innerHTML)
+        {
+          e.innerHTML = w.innerHTML;
+        }
+      }
+      const isNew = !e;
+      e = e || w;
+      if (el.children[i] !== e)
+      {
+        el.insertBefore(e, el.children[i] || null);
+      }
+      if (isNew)
+      {
+        enter(e, el.id, fresh++);
+      }
+    });
+  }
+
+  function enter(e, where, nth)
+  {
+    if (CALM.matches)
+    {
+      return;
+    }
+    const from = where === "people" ? "scale(.85)" : where === "hand" ? "translateY(50px) rotate(4deg)" : e.classList.contains("back") ? "translateY(60px) scale(.9)" : "perspective(700px) rotateY(80deg)";
+    e.animate([{ transform: from, opacity: 0, offset: 0 }], { duration: 500, delay: nth * 70, easing: EASE, fill: "backwards" });
+  }
+
+  // A bedobott lap felrepül az asztalra.
+  function fly(e)
+  {
+    if (!e || CALM.matches)
+    {
+      return;
+    }
+    const at = e.getBoundingClientRect();
+    const g = e.cloneNode(true);
+    g.classList.add("ghost");
+    g.inert = true;
+    Object.assign(g.style, { left: at.left + "px", top: at.top + "px", transform: "none" });
+    document.body.append(g);
+    const x = innerWidth / 2 - at.left - at.width / 2, y = Math.min(-120, innerHeight * .4 - at.top - at.height / 2);
+    g.animate([{}, { transform: `translate(${x}px, ${y}px) scale(.7) rotate(-6deg)`, opacity: 0 }], { duration: 450, easing: "ease-in-out" }).onfinish = () => g.remove();
   }
 
   function face(c, opt = {})
   {
     const cls = "card" + (opt.cls ? " " + opt.cls : "");
-    const body = `<span>${esc(CARDS[c] || "")}</span>${opt.note ? `<small>${esc(opt.note)}</small>` : ""}${MUG}`;
-    return opt.tap ? `<button type="button" class="${cls}" data-c="${c}" aria-pressed="${sel === c}" ${opt.off ? "disabled" : ""}>${body}</button>` : `<div class="${cls}">${body}</div>`;
+    const body = `<span>${esc(CARDS[c] || "")}</span>${opt.note ? `<small>${esc(opt.note)}</small>` : ""}${deck(c)}`;
+    return opt.tap ? `<button type="button" class="${cls}" data-k="c${c}" data-c="${c}" aria-pressed="${sel === c}" ${opt.off ? "disabled" : ""}>${body}</button>` : `<div class="${cls}" data-k="c${c}">${body}</div>`;
   }
 
   function say(big, sub)
@@ -866,6 +984,10 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); }
     if ($("big").textContent !== big)
     {
       $("big").textContent = big;
+      if (!CALM.matches)
+      {
+        $("say").animate([{ transform: "translateY(10px)", opacity: 0, offset: 0 }], { duration: 400, easing: EASE });
+      }
     }
     if ($("sub").textContent !== sub)
     {
@@ -898,9 +1020,10 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); }
     $("leavebar").hidden = !me || !!dead;
     $("host").hidden = !host || !!dead;
     $("go").hidden = true;
+    $("eq").hidden = phase !== "play" || !me || !hostHere || !!dead;
 
     paint("people", V ? V.players.map(p =>
-      `<li class="${p.id === V.judge && phase !== "lobby" ? "judge" : ""} ${p.id === pid ? "me" : ""} ${p.on ? "" : "off"}">${esc(p.name)}${p.id === pid ? `<span class="sr">(te)</span>` : ""}<small>${p.id === V.judge && phase !== "lobby" ? "bíró, " : ""}${p.score} pont${!p.on ? ", eltűnt" : phase === "play" && V.table.some(t => t.p === p.id) ? ", bedobta" : ""}</small>${host && p.id !== pid ? `<button data-a="kick" data-id="${esc(p.id)}" aria-label="${esc(p.name)} kirakása" title="Kirak">✕</button>` : ""}</li>`).join("") : "");
+      `<li data-k="${esc(p.id)}" class="${p.id === V.judge && phase !== "lobby" ? "judge" : ""} ${p.id === pid ? "me" : ""} ${p.on ? "" : "off"}">${esc(p.name)}${p.id === pid ? `<span class="sr">(te)</span>` : ""}<small>${p.id === V.judge && phase !== "lobby" ? "bíró, " : ""}${p.score} pont${!p.on ? ", eltűnt" : phase === "play" && V.table.some(t => t.p === p.id) ? ", bedobta" : ""}</small>${host && p.id !== pid ? `<button data-a="kick" data-id="${esc(p.id)}" aria-label="${esc(p.name)} kirakása" title="Kirak">✕</button>` : ""}</li>`).join("") : "");
     $("info").textContent = V && phase !== "lobby" ? `${V.round}. kör, ${V.deck} lap a pakliban` : "";
 
     if (dead)
@@ -936,7 +1059,7 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); }
     else if (phase === "play")
     {
       const wait = V.players.filter(p => p.on && p.id !== V.judge && p.hand.length && !V.table.some(t => t.p === p.id)).map(p => p.name);
-      table = V.table.map(() => `<div class="card back" aria-label="Lefordított lap">${MUG}</div>`).join("");
+      table = V.table.map((_, i) => `<div class="card back" data-k="b${V.round}-${i}" role="img" aria-label="Lefordított lap">${WAVE}${deck(i)}</div>`).join("");
       if (iJudge)
       {
         say("Te vagy a bíró", `Indítsd a zenét. Rájuk várunk: ${wait.join(", ") || "senkire"}.`);
@@ -986,8 +1109,7 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); }
       $("hand").className = can ? "" : "dim";
       $("throw").hidden = !can;
       $("throw").disabled = sel === null;
-      paint("hand", hand.map(c => face(c, { tap: true, off: !can, cls: (can && sel === c ? "on" : "") + (shown.has(c) ? "" : " new") })).join(""));
-      shown = new Set(hand);
+      paint("hand", hand.map(c => face(c, { tap: true, off: !can, cls: can && sel === c ? "on" : "" })).join(""));
     }
   }
 
@@ -1025,7 +1147,7 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); }
     room.presence({ left: true }).catch(() => {});
     run();
   });
-  $("throw").addEventListener("click", () => { if (sel !== null) { send({ pick: sel }); } });
+  $("throw").addEventListener("click", () => { if (sel !== null) { fly($("hand").querySelector(".on")); send({ pick: sel }); } });
   $("go").addEventListener("click", () =>
   {
     if (V.phase === "judge")
