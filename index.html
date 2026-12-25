@@ -383,20 +383,8 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); box-shado
 
 <script>
 {
-  // A pakli. Új lapot mindig a lista VÉGÉRE tegyél: a sorszám a lap azonosítója.
-  const CARDS =
-  [
-    "Erre fingja át Lajos a melegítőt, aztán büszkén körbenéz, hogy na, ki volt az.",
-    "Ez bömböl a lerohadt Suzukiból, amiben a hangfal többet ér, mint az egész kibaszott autó.",
-    "Erre veri a faszát az asztalhoz a részeg násznagy, miközben a menyasszony anyja tapsol.",
-    "Ez szól, amikor a kannás bor kifelé is ugyanolyan színű, mint befelé.",
-    "Erre baszik a szomszéd olyan hangosan, hogy a végén te is rágyújtasz.",
-    "Ezt üvölti apád egy szál szarcsíkos klottgatyában, kolbásszal a kezében, disznóvágáson.",
-    "Erre fosta össze magát Józsi a horgásztavon, aztán a haltartóban mosta ki a gatyáját.",
-    "Ez megy a kocsmában, amikor Marika néni kiveszi a műfogsorát, és rád kacsint.",
-    "Erre vakarja a tökét a gyrosos, mielőtt megkérdezi, hogy csípősen kéred-e.",
-    "Ez szól, amikor a böfögésedből darabos lesz, de te büszkén visszanyeled, mert a sör drága volt."
-  ];
+  // A pakli a cards.json-ból jön. Új lapot mindig a lista VÉGÉRE tegyél: a sorszám a lap azonosítója.
+  let CARDS = [];
   const HAND = 7, MIN = 3, TTL = 12000, GRACE = 8000;
 
   const $ = id => document.getElementById(id);
@@ -866,12 +854,35 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); box-shado
     render();
   }
 
+  async function loadCards()
+  {
+    const r = await fetch("cards.json", { cache: "no-cache" });
+    const list = r.ok ? await r.json() : null;
+    if (!Array.isArray(list) || !list.length || !list.every(t => typeof t === "string"))
+    {
+      throw new Error("hibás cards.json");
+    }
+    CARDS = list;
+    $("fan").innerHTML = [3, 1, 8].filter(c => c < CARDS.length).map(c => face(c)).join("");
+  }
+
   async function boot()
   {
     const slow = setTimeout(() => { if (!ready) { $("sub").textContent = "Lassan megy. Nézd meg a netedet."; } }, 10000);
     if (!window.claude)
     {
       return fail("none");
+    }
+    // A pakli nélkül nem indulhat a motor, mert kidobná a mentett állás lapjait.
+    try
+    {
+      await loadCards();
+    }
+    catch (e)
+    {
+      console.log("pakli:", e.message);
+      clearTimeout(slow);
+      return fail("cards");
     }
     const [d, r, u] = await Promise.all(["db", "room", "user"].map(n => claude.use(n).catch(() => null)));
     clearTimeout(slow);
@@ -1028,7 +1039,7 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); box-shado
 
     if (dead)
     {
-      say("Nem jutottál be", "Nem töltött be a kapcsolat. Nézd meg a netedet, és frissítsd az oldalt.");
+      say("Nem jutottál be", `Nem töltött be a ${dead === "cards" ? "pakli" : "kapcsolat"}. Nézd meg a netedet, és frissítsd az oldalt.`);
       paint("table", "");
       $("mine").hidden = true;
       return;
@@ -1181,7 +1192,6 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); box-shado
   });
   setInterval(() => { if (ready) { $("b-start").disabled = !V || V.players.filter(p => p.on).length < MIN; $("b-start").textContent = V && V.phase !== "lobby" ? "Új játék nulláról" : "Játék indítása"; $("b-skip").hidden = $("b-mix").hidden = !V || V.phase === "lobby"; const bots = !!V && V.players.some(p => isBot(p.id)); $("b-bots").setAttribute("aria-pressed", bots); $("b-bots").textContent = `Kamu játékosok: ${bots ? "be" : "ki"}`; } }, 300);
 
-  $("fan").innerHTML = [3, 1, 8].map(c => face(c)).join("");
   boot();
 }
 </script>

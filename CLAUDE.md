@@ -36,8 +36,8 @@ There is no winning score. The group plays until they get bored.
 
 ## Code
 
-- Everything is in `index.html`. No build step, no backend.
-- Cards are in the `CARDS` array. Only append to the end. Never reorder or delete: the index is the card's ID, and saved games use it. Fixing a typo is fine.
+- The code is all in `index.html`, the cards are in `cards.json`. No build step, no backend.
+- `cards.json` is a plain list of texts, fetched when the page loads. Only append to the end. Never reorder or delete: the index is the card's ID, and saved games use it. Fixing a typo is fine.
 - The host's page runs the game engine and deals. Guests connect to it directly through PeerJS.
 - The host opens the page with `#gazda` at the end of the URL, everyone else without it. There is no room code, on purpose.
 - Don't change `HOST_ID` or the `#gazda` logic unless asked.
