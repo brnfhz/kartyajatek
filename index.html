@@ -131,6 +131,7 @@ button.card:disabled { opacity: 1; }
   <button data-a="start" id="b-start">Játék indítása</button>
   <button data-a="reshuffle" id="b-mix">Újrakeverés</button>
   <button data-a="skip" id="b-skip">Új bíró</button>
+  <button data-a="bots" id="b-bots" aria-pressed="false">Kamu játékosok: ki</button>
 </section>
 <section id="leavebar" hidden style="background:var(--ink);padding:0 16px 16px;text-align:center">
   <button id="leave" style="background:transparent;color:#fff;text-decoration:underline;font-weight:400">Felállok az asztaltól</button>
@@ -393,6 +394,37 @@ button.card:disabled { opacity: 1; }
   let S = null;
   let seen = {};
 
+  // Kamu játékosok teszteléshez: maguktól dobnak és bíráskodnak, de a következő kört a gazda indítja.
+  const BOTS = ["Kamu Béla", "Kamu Jolán", "Kamu Tibi"];
+  const BOT_WAIT = 2500;
+  const isBot = id => id.startsWith("bot-");
+  const any = a => a[Math.floor(Math.random() * a.length)];
+  let botKey = "", botAt = 0;
+
+  function botActs()
+  {
+    const key = S.k + S.phase;
+    if (key !== botKey)
+    {
+      botKey = key;
+      botAt = Date.now();
+    }
+    if (Date.now() - botAt < BOT_WAIT)
+    {
+      return [];
+    }
+    const bots = S.players.filter(p => isBot(p.id));
+    if (S.phase === "play")
+    {
+      return bots.filter(p => p.hand.length).map(p => ({ id: p.id, pick: any(p.hand) }));
+    }
+    if (S.phase === "judge" && S.table.length)
+    {
+      return bots.filter(p => p.id === S.judge).map(p => ({ id: p.id, win: any(S.table).c }));
+    }
+    return [];
+  }
+
   const player = id => S.players.find(p => p.id === id);
   const held = p => p.hand.length + S.table.filter(t => t.p === p.id).length;
   const handSize = n => Math.min(HAND, Math.floor(CARDS.length / Math.max(1, n)));
@@ -536,6 +568,21 @@ button.card:disabled { opacity: 1; }
         begin(S.next);
       }
     },
+    bots()
+    {
+      const bots = S.players.filter(p => isBot(p.id));
+      if (bots.length)
+      {
+        bots.forEach(p => ACTIONS.kick(p.id));
+        S.out = S.out.filter(id => !isBot(id));
+        return;
+      }
+      BOTS.forEach((name, i) => S.players.push({ id: "bot-" + i, name, hand: [], score: 0, on: true }));
+      if (S.phase !== "lobby")
+      {
+        fill();
+      }
+    },
     kick(id)
     {
       const p = player(id);
@@ -598,9 +645,9 @@ button.card:disabled { opacity: 1; }
         }
       }
     }
-    S.players.forEach(p => { p.on = now - (seen[p.id] || 0) < GRACE; });
+    S.players.forEach(p => { p.on = isBot(p.id) || now - (seen[p.id] || 0) < GRACE; });
 
-    const acts = live.filter(p => p.presence.act && p.presence.act.k === S.k).map(p => ({ id: p.presence.pid, ...p.presence.act }));
+    const acts = live.filter(p => p.presence.act && p.presence.act.k === S.k).map(p => ({ id: p.presence.pid, ...p.presence.act })).concat(botActs());
     if (S.phase === "play")
     {
       for (const a of acts)
@@ -1006,7 +1053,7 @@ button.card:disabled { opacity: 1; }
       run(() => ACTIONS[b.dataset.a](b.dataset.id));
     }
   });
-  setInterval(() => { if (ready) { $("b-start").disabled = !V || V.players.filter(p => p.on).length < MIN; $("b-start").textContent = V && V.phase !== "lobby" ? "Új játék nulláról" : "Játék indítása"; $("b-skip").hidden = $("b-mix").hidden = !V || V.phase === "lobby"; } }, 300);
+  setInterval(() => { if (ready) { $("b-start").disabled = !V || V.players.filter(p => p.on).length < MIN; $("b-start").textContent = V && V.phase !== "lobby" ? "Új játék nulláról" : "Játék indítása"; $("b-skip").hidden = $("b-mix").hidden = !V || V.phase === "lobby"; const bots = !!V && V.players.some(p => isBot(p.id)); $("b-bots").setAttribute("aria-pressed", bots); $("b-bots").textContent = `Kamu játékosok: ${bots ? "be" : "ki"}`; } }, 300);
 
   $("fan").innerHTML = [3, 1, 8].map(c => face(c)).join("");
   boot();
