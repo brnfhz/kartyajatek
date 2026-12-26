@@ -50,7 +50,8 @@ button:disabled { opacity: .5; cursor: default; }
 
 <style>
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 14px max(16px, 3vw); }
-#info { font-size: 13px; color: var(--soft); margin-left: auto; }
+#side { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+#info { font-size: 13px; color: var(--soft); }
 #people { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 #people:empty { display: none; }
 #people li
@@ -70,8 +71,35 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 </style>
 <header>
   <ul id="people" aria-label="Játékosok"></ul>
-  <p id="info"></p>
+  <div id="side">
+    <p id="info"></p>
+    <button id="b-list" type="button" hidden>Összes lap</button>
+  </div>
 </header>
+
+<style>
+#b-list { min-height: 38px; padding: 6px 14px; font-size: 14px; background: rgba(255, 255, 255, .1); color: var(--text); }
+#list
+{
+  width: min(640px, calc(100vw - 24px)); height: min(760px, calc(100dvh - 24px)); max-width: none; max-height: none; padding: 0;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+}
+#list[open] { display: flex; flex-direction: column; animation: rise .35s var(--ease); }
+#list::backdrop { background: rgba(0, 0, 0, .65); }
+#list .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 12px; }
+#list h2 { font-size: 24px; }
+#list .row button { background: rgba(255, 255, 255, .1); color: var(--text); }
+#find { margin: 0 18px 12px; font: 500 16px Archivo, system-ui, sans-serif; padding: 11px 14px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 12px; background: var(--bg); color: var(--text); }
+#all { flex: 1; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 0 18px 18px; list-style: none; }
+#all:focus { outline: none; }
+#all li { display: flex; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+#all li b { flex: none; width: 30px; color: var(--must); font-variant-numeric: tabular-nums; }
+</style>
+<dialog id="list" aria-labelledby="list-title">
+  <div class="row"><h2 id="list-title">Összes lap</h2><button type="button" id="list-close">Bezár</button></div>
+  <input id="find" type="search" autocomplete="off" placeholder="Keresés a lapok között" aria-label="Keresés a lapok között">
+  <ul id="all" tabindex="0" aria-label="Lapok"></ul>
+</dialog>
 
 <style>
 main
@@ -863,6 +891,7 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); box-shado
       throw new Error("hibás cards.json");
     }
     CARDS = list;
+    $("b-list").hidden = false;
     $("fan").innerHTML = [3, 1, 8].filter(c => c < CARDS.length).map(c => face(c)).join("");
   }
 
@@ -1132,6 +1161,26 @@ button.card:hover:enabled { filter: none; transform: translateY(-4px); box-shado
     run();
     render();
   }
+
+  // ---------- Laplista ----------
+  function showList()
+  {
+    const q = $("find").value.trim().toLocaleLowerCase("hu");
+    const hits = CARDS.map((t, i) => ({ t, i })).filter(x => x.t.toLocaleLowerCase("hu").includes(q));
+    $("list-title").textContent = q ? `${hits.length} találat` : `Összes lap (${CARDS.length})`;
+    $("all").innerHTML = hits.map(x => `<li><b>${x.i + 1}</b><span>${esc(x.t)}</span></li>`).join("") || "<li>Nincs ilyen lap.</li>";
+    $("all").scrollTop = 0;
+  }
+  $("b-list").addEventListener("click", () =>
+  {
+    $("find").value = "";
+    showList();
+    $("list").showModal();
+    $("all").focus();
+  });
+  $("find").addEventListener("input", showList);
+  $("list-close").addEventListener("click", () => $("list").close());
+  $("list").addEventListener("click", e => { if (e.target === $("list")) { $("list").close(); } });
 
   // ---------- Kezelés ----------
   $("nick").addEventListener("input", () => { store("all", "pp-nick", $("nick").value); });
